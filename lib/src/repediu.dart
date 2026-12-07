@@ -86,8 +86,13 @@ class Repediu {
   /// The user id is [userId] when given, otherwise a hash of [phone], otherwise a hash of [email]. Events
   /// still queued are attributed to the customer too. [phone], [email] and [name] travel in clear only on
   /// the `identify` event itself.
-  static void identify({String? userId, String? phone, String? email, String? name}) =>
-      _call((client) => client.identify(userId: userId, phone: phone, email: email, name: name));
+  ///
+  /// [notificationToken] is the Firebase Cloud Messaging (FCM) token of this install
+  /// (`FirebaseMessaging.instance.getToken()`), so Repediu can send push notifications to this device. Only FCM
+  /// tokens are supported. Call `identify` again when the token is refreshed.
+  static void identify({String? userId, String? phone, String? email, String? name, String? notificationToken}) =>
+      _call((client) => client.identify(
+          userId: userId, phone: phone, email: email, name: name, notificationToken: notificationToken));
 
   /// Records a `search` for [query].
   static void search(String query, [Map<String, Object?> properties = const {}]) =>

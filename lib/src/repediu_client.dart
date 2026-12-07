@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'identity.dart';
 
 const sdkName = 'flutter';
-const sdkVersion = '0.1.1';
+const sdkVersion = '0.1.2';
 const defaultEndpoint = 'https://tracker.repediu.com.br/collect';
 
 const allowedEvents = {
@@ -240,7 +240,8 @@ class RepediuClient with WidgetsBindingObserver {
     track('page_leave', {'duration_ms': _clock().difference(enteredAt).inMilliseconds});
   }
 
-  void identify({String? userId, String? phone, String? email, String? name}) => _guard('identify', () {
+  void identify({String? userId, String? phone, String? email, String? name, String? notificationToken}) =>
+      _guard('identify', () {
         if (hasOptedOut) return;
         final derived = deriveUserId(userId: userId, phone: phone, email: email);
         if (derived == null) {
@@ -249,8 +250,15 @@ class RepediuClient with WidgetsBindingObserver {
         }
         _save(_userIdKey, derived);
         _log('User identified: $derived');
-        track('identify',
-            {'user_id': derived, 'phone': phone, 'email': email, 'name': name}..removeWhere((_, v) => v == null));
+        track(
+            'identify',
+            {
+              'user_id': derived,
+              'phone': phone,
+              'email': email,
+              'name': name,
+              'notification_token': notificationToken,
+            }..removeWhere((_, v) => v == null));
         flush();
       });
 

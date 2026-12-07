@@ -82,6 +82,15 @@ Repediu.reset();
 
 Call `identify` on login or whenever the customer provides a phone or an email, and `reset` on logout.
 
+To let Repediu send push notifications to this device, pass its Firebase Cloud Messaging (FCM) token, and call
+`identify` again when the token is refreshed. Only FCM tokens are supported (Android and iOS through
+`firebase_messaging`):
+
+```dart
+Repediu.identify(userId: '42', phone: '5511999998888', notificationToken: await FirebaseMessaging.instance.getToken());
+FirebaseMessaging.instance.onTokenRefresh.listen((token) => Repediu.identify(userId: '42', notificationToken: token));
+```
+
 ## Orders
 
 ```dart
@@ -147,6 +156,7 @@ What the SDK sends to Repediu, for the App Store privacy details and the Google 
 - a random install id and session id, created by the SDK (no advertising id, no device id);
 - the customer id given to `identify`, or a hash of the phone or e-mail; the phone, e-mail and name themselves only on
   the `identify` event;
+- the FCM token given to `identify`, only on the `identify` event;
 - screen names, searches, viewed and carted items, and orders (id, value, items, payment method, delivery type);
 - campaign parameters of the link that opened the app (`rid`, `utm_*`), with every event of that session;
 - the platform (Android or iOS) and the SDK version.

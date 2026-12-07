@@ -212,6 +212,26 @@ void main() {
         {'user_id': 'rpd:tel:af426ec6c64d5584', 'phone': '17999998888', 'name': 'Cliente'});
   });
 
+  test('identify carries the notification token, and a refreshed token goes out on a new identify', () async {
+    final client = startClient();
+    client.identify(userId: '42', notificationToken: 'token-a');
+    await pumpEventQueue();
+    client.identify(userId: '42', notificationToken: 'token-b');
+    await pumpEventQueue();
+    await client.flush();
+
+    expect(collector.events.map((e) => e['properties']['notification_token']), ['token-a', 'token-b']);
+  });
+
+  test('identify without a notification token sends no notification_token property', () async {
+    final client = startClient();
+    client.identify(userId: '42');
+    await pumpEventQueue();
+    await client.flush();
+
+    expect(collector.events.single['properties'], isNot(contains('notification_token')));
+  });
+
   test('the identify event with the raw phone, email and name is never written to disk', () async {
     collector.online = false;
     final client = startClient();

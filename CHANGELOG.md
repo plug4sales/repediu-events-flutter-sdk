@@ -1,3 +1,7 @@
+## 0.1.2
+
+- `identify` takes an optional `notificationToken`, the Firebase Cloud Messaging (FCM) token of the install, sent as `notification_token` on the `identify` event so Repediu can send push notifications to the device.
+
 ## 0.1.1
 
 - The `identify` event, the only one carrying the raw phone, e-mail and name, is no longer written to the offline queue on disk, and is flushed as soon as it is tracked.
